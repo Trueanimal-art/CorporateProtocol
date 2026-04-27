@@ -2865,6 +2865,131 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1400542603}
   m_CullTransparentMesh: 1
+--- !u!1 &1465954723
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1465954727}
+  - component: {fileID: 1465954728}
+  - component: {fileID: 1465954726}
+  - component: {fileID: 1465954725}
+  - component: {fileID: 1465954724}
+  m_Layer: 0
+  m_Name: ProfileSystems
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1465954724
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1465954723}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b11d2200163acc4187ac4883be9f630, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  quizManager: {fileID: 1745486356}
+  playerProfileSystem: {fileID: 1465954725}
+  resultPanel: {fileID: 1226575052}
+  overlayParent: {fileID: 1226575053}
+  styleSourceText: {fileID: 676549476}
+  anchoredPosition: {x: 0, y: -980}
+  sizeDelta: {x: 900, y: 210}
+  fontSize: 28
+  reportTitle: "\u0421\u0418\u0421\u0422\u0415\u041C\u041D\u042B\u0419 \u041E\u0422\u0427\u0401\u0422"
+--- !u!114 &1465954725
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1465954723}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9920701087bc0041b20beba1cc91da6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  quizManager: {fileID: 1745486356}
+  answerEffects:
+  - aggression: 2
+    stress: 1
+    passivity: 0
+  - aggression: 0
+    stress: 2
+    passivity: 1
+  - aggression: 1
+    stress: 0
+    passivity: 2
+  - aggression: 1
+    stress: 1
+    passivity: 1
+--- !u!114 &1465954726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1465954723}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d588826227987449837420a9cb1c638, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  quizManager: {fileID: 1745486356}
+  playerProfileSystem: {fileID: 1465954725}
+  overlayParent: {fileID: 1178188411}
+  styleSourceText: {fileID: 1017553645}
+  questionsPerComment: 2
+  minimumVisibleSeconds: 1.6
+  nextQuestionTimeout: 2.5
+  anchoredPosition: {x: 0, y: -35}
+  sizeDelta: {x: 980, y: 90}
+  fontSize: 34
+--- !u!114 &1465954728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1465954723}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1c205ad59464e28bf98f15989346933, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  quizManager: {fileID: 1745486356}
+  narrativeSystem: {fileID: 1465954726}
+  overlayParent: {fileID: 1178188411}
+  styleSourceText: {fileID: 1017553645}
+  questionsPerCheck: 3
+  narrativeQuestionsPerComment: 2
+  nextQuestionTimeout: 2.5
+  panelAnchoredPosition: {x: 0, y: 70}
+  panelSize: {x: 1280, y: 340}
+--- !u!4 &1465954727
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1465954723}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 302.40726, y: 383.40704, z: -0.45485133}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1470888740
 GameObject:
   m_ObjectHideFlags: 0
@@ -4331,3 +4456,4 @@ SceneRoots:
   - {fileID: 2044335358}
   - {fileID: 1573819409}
   - {fileID: 876258118}
+  - {fileID: 1465954727}
