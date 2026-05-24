@@ -1,0 +1,319 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class RetentionSystem : MonoBehaviour
+{
+    [Header("Runtime")]
+    [SerializeField] private bool retentionEnabled = true;
+    [SerializeField] private float menuMessageInterval = 6f;
+    [SerializeField] private float firstAlertDelay = 1.15f;
+
+    private const string OverlayPrefabPath = "Retention/RetentionOverlayCanvas";
+
+    private RetentionSaveStore _store;
+    private DailyProtocolManager _dailyProtocols;
+    private LoginStreakManager _streaks;
+    private SecurityClearanceManager _clearance;
+    private RareEventManager _rareEvents;
+    private HiddenPersonalityManager _hiddenProfiles;
+    private RetentionOverlayView _view;
+    private QuizManager _quizManager;
+    private PlayerProfileSystem _profileSystem;
+    private Coroutine _menuMessageRoutine;
+    private Coroutine _launchAlertRoutine;
+    private string _lastRotatingMessage;
+    private bool _sessionRegistered;
+
+    private void Awake()
+    {
+        if (!retentionEnabled || PlayerPrefs.GetInt(RetentionSaveStore.EnabledKey, 1) == 0)
+        {
+            gameObject.SetActive(false);
+            return;
+        }
+
+        _store = new RetentionSaveStore();
+        _dailyProtocols = new DailyProtocolManager(_store);
+        _streaks = new LoginStreakManager(_store);
+        _clearance = new SecurityClearanceManager(_store);
+        _rareEvents = new RareEventManager();
+        _hiddenProfiles = new HiddenPersonalityManager(_store, _rareEvents);
+
+        if (!_sessionRegistered)
+        {
+            _streaks.RegisterSession();
+            _sessionRegistered = true;
+        }
+
+        EnsureOverlayView();
+    }
+
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        RetentionEventHub.AlertRaised += OnAlertRaised;
+        RetentionEventHub.HiddenProfileUnlocked += OnHiddenProfileUnlocked;
+        ConfigureForScene(SceneManager.GetActiveScene());
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        RetentionEventHub.AlertRaised -= OnAlertRaised;
+        RetentionEventHub.HiddenProfileUnlocked -= OnHiddenProfileUnlocked;
+        DetachQuiz();
+        StopMenuMessageRoutine();
+    }
+
+    public void DisableRetentionRuntime()
+    {
+        RetentionSaveStore.SetEnabled(false);
+
+        if (_view != null)
+            _view.gameObject.SetActive(false);
+
+        gameObject.SetActive(false);
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        ConfigureForScene(scene);
+    }
+
+    private void ConfigureForScene(Scene scene)
+    {
+        if (_store == null || !_store.IsEnabled)
+            return;
+
+        EnsureOverlayView();
+        DetachQuiz();
+
+        RetentionSessionState state = BuildSessionState();
+        bool isMainMenu = IsMainMenuScene(scene);
+        bool isQuizScene = !isMainMenu && FindObjectOfType<QuizManager>() != null;
+
+        if (_view != null)
+        {
+            _view.SetSessionState(state);
+            _view.SetMode(isMainMenu ? RetentionSceneMode.MainMenu : (isQuizScene ? RetentionSceneMode.Quiz : RetentionSceneMode.Hidden));
+        }
+
+        if (isMainMenu)
+        {
+            StartMenuMessageRoutine();
+            ScheduleLaunchAlert();
+            return;
+        }
+
+        StopMenuMessageRoutine();
+
+        if (isQuizScene)
+            AttachQuiz();
+    }
+
+    private RetentionSessionState BuildSessionState()
+    {
+        RetentionSessionState state = new RetentionSessionState();
+        state.dailyProtocol = _dailyProtocols.GetOrCreateTodayProtocol();
+        state.streakDays = Mathf.Max(1, _store.LoginStreak);
+        state.visitCount = _store.VisitCount;
+        state.completedRuns = _store.CompletedRuns;
+        state.isNight = _rareEvents.IsNightNow();
+        state.clearanceCode = _clearance.BuildClearanceCode();
+        state.suspicionIndex = _clearance.BuildSuspicionIndex();
+        state.riskCategory = _clearance.BuildRiskCategory(state.suspicionIndex);
+        state.memoryLine = BuildMemoryLine();
+        return state;
+    }
+
+    private string BuildMemoryLine()
+    {
+        if (!_store.HasCompletedRuns)
+            return "Архив пуст. Система готовит первичный профиль.";
+
+        string profile = _store.LastProfileTitle;
+        if (!string.IsNullOrEmpty(profile))
+            return "Предыдущий профиль пересмотрен: " + profile + ".";
+
+        if (_store.CompletedRuns == 1)
+            return "Архив прошлой проверки обновлен.";
+
+        return "Система сравнивает результаты " + _store.CompletedRuns + " проверок.";
+    }
+
+    private void AttachQuiz()
+    {
+        _quizManager = FindObjectOfType<QuizManager>();
+        _profileSystem = FindObjectOfType<PlayerProfileSystem>();
+
+        if (_quizManager == null)
+            return;
+
+        _quizManager.AnswerSelected += OnAnswerSelected;
+        _quizManager.QuizCompleted += OnQuizCompleted;
+    }
+
+    private void DetachQuiz()
+    {
+        if (_quizManager != null)
+        {
+            _quizManager.AnswerSelected -= OnAnswerSelected;
+            _quizManager.QuizCompleted -= OnQuizCompleted;
+            _quizManager = null;
+        }
+
+        _profileSystem = null;
+    }
+
+    private void OnAnswerSelected(int questionIndex, int answerIndex)
+    {
+        RetentionEventHub.RaiseAnswerObserved(questionIndex, answerIndex);
+
+        string alert;
+        RetentionAlertType type;
+        if (_rareEvents.TryRollAnswerAlert(out alert, out type))
+            RetentionEventHub.RaiseAlert(alert, type);
+    }
+
+    private void OnQuizCompleted()
+    {
+        RetentionEventHub.RaiseQuizCompleted();
+
+        if (_view != null)
+            _view.SetMode(RetentionSceneMode.Result);
+
+        HiddenPersonalityResult profile = _hiddenProfiles.Roll(_profileSystem);
+        string profileTitle = profile.unlocked ? profile.title : BuildDominantProfileMemory();
+        _store.RegisterQuizCompleted(profileTitle);
+
+        if (profile.unlocked)
+            RetentionEventHub.RaiseHiddenProfileUnlocked(profile);
+        else
+            RetentionEventHub.RaiseAlert("Архив прошлых проверок обновлен. Рекомендуется повторная проверка.", RetentionAlertType.Normal);
+
+        if (_view != null)
+            _view.SetSessionState(BuildSessionState());
+    }
+
+    private string BuildDominantProfileMemory()
+    {
+        if (_profileSystem == null)
+            return "стандартный корпоративный профиль";
+
+        switch (_profileSystem.GetDominantAxis())
+        {
+            case PlayerProfileSystem.ProfileAxis.Aggression:
+                return "директивный контур";
+            case PlayerProfileSystem.ProfileAxis.Stress:
+                return "напряженный контур";
+            case PlayerProfileSystem.ProfileAxis.Passivity:
+                return "выжидательный контур";
+            default:
+                return "нейтральный контур";
+        }
+    }
+
+    private void StartMenuMessageRoutine()
+    {
+        StopMenuMessageRoutine();
+        _menuMessageRoutine = StartCoroutine(MenuMessageRoutine());
+    }
+
+    private void StopMenuMessageRoutine()
+    {
+        if (_menuMessageRoutine != null)
+        {
+            StopCoroutine(_menuMessageRoutine);
+            _menuMessageRoutine = null;
+        }
+
+        if (_launchAlertRoutine != null)
+        {
+            StopCoroutine(_launchAlertRoutine);
+            _launchAlertRoutine = null;
+        }
+    }
+
+    private IEnumerator MenuMessageRoutine()
+    {
+        while (true)
+        {
+            bool rare = Random.value < (_rareEvents.IsNightNow() ? 0.22f : 0.12f);
+            string message = rare ? _rareEvents.PickRareSystemMessage() : _rareEvents.PickSystemMessage(_store.CompletedRuns);
+
+            if (message == _lastRotatingMessage)
+                message = _rareEvents.PickSystemMessage(_store.CompletedRuns);
+
+            _lastRotatingMessage = message;
+
+            if (_view != null)
+                _view.SetSystemMessage(message, rare);
+
+            yield return new WaitForSecondsRealtime(Mathf.Max(2f, menuMessageInterval));
+        }
+    }
+
+    private void ScheduleLaunchAlert()
+    {
+        if (_launchAlertRoutine != null)
+            StopCoroutine(_launchAlertRoutine);
+
+        _launchAlertRoutine = StartCoroutine(LaunchAlertRoutine());
+    }
+
+    private IEnumerator LaunchAlertRoutine()
+    {
+        yield return new WaitForSecondsRealtime(firstAlertDelay);
+
+        string message;
+        RetentionAlertType type;
+        if (_rareEvents.TryRollLaunchAlert(out message, out type))
+            RetentionEventHub.RaiseAlert(message, type);
+
+        _launchAlertRoutine = null;
+    }
+
+    private void OnAlertRaised(string message, RetentionAlertType type)
+    {
+        if (_view != null)
+            _view.ShowAlert(message, type);
+    }
+
+    private void OnHiddenProfileUnlocked(HiddenPersonalityResult result)
+    {
+        if (_view != null)
+            _view.ShowHiddenProfile(result);
+    }
+
+    private void EnsureOverlayView()
+    {
+        if (_view != null)
+            return;
+
+        RetentionOverlayView existing = FindObjectOfType<RetentionOverlayView>();
+        if (existing != null)
+        {
+            _view = existing;
+            DontDestroyOnLoad(_view.gameObject);
+            return;
+        }
+
+        GameObject prefab = Resources.Load<GameObject>(OverlayPrefabPath);
+        GameObject instance;
+
+        if (prefab != null)
+            instance = Instantiate(prefab);
+        else
+            instance = RetentionOverlayViewFallback.Create();
+
+        instance.name = "RetentionOverlayCanvas";
+        DontDestroyOnLoad(instance);
+        _view = instance.GetComponent<RetentionOverlayView>();
+    }
+
+    private static bool IsMainMenuScene(Scene scene)
+    {
+        return scene.name.ToLowerInvariant().Contains("mainmenu");
+    }
+}
