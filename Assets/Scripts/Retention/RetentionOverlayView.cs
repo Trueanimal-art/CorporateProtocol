@@ -49,6 +49,11 @@ public class RetentionOverlayView : MonoBehaviour
         HideAlertImmediate();
     }
 
+    public bool IsShowingResult
+    {
+        get { return _currentMode == RetentionSceneMode.Result; }
+    }
+
     public void SetMode(RetentionSceneMode mode)
     {
         CacheRefs();
@@ -107,7 +112,7 @@ public class RetentionOverlayView : MonoBehaviour
             return;
 
         _lastSystemMessage = message;
-        _systemMessageText.text = CompactLine(message, 34);
+        _systemMessageText.text = CompactLine(SimplifyMenuMessage(message), 42);
         _systemMessageText.color = rare ? new Color(0.84f, 1f, 0.96f, 0.98f) : new Color(0.8f, 0.91f, 0.9f, 0.92f);
 
         if (_messagePulseRoutine != null)
@@ -153,6 +158,12 @@ public class RetentionOverlayView : MonoBehaviour
         if (alertGroup == null || _alertText == null || string.IsNullOrEmpty(message))
             return;
 
+        if (!ShouldShowAlertInCurrentLayout())
+        {
+            HideAlertImmediate();
+            return;
+        }
+
         if (_alertRoutine != null)
             StopCoroutine(_alertRoutine);
 
@@ -183,7 +194,9 @@ public class RetentionOverlayView : MonoBehaviour
         }
 
         _alertText.text = CompactAlertMessage(message, type);
-        _alertText.color = new Color(0.95f, 0.98f, 0.97f, 0.96f);
+        _alertText.color = _currentMode == RetentionSceneMode.Result
+            ? new Color(0.82f, 0.95f, 0.9f, 0.58f)
+            : new Color(0.95f, 0.98f, 0.97f, 0.96f);
 
         if (scanlineImage != null)
             scanlineImage.color = new Color(accent.r, accent.g, accent.b, _currentMode == RetentionSceneMode.MainMenu ? 0.01f : 0.003f);
@@ -197,7 +210,7 @@ public class RetentionOverlayView : MonoBehaviour
             alertRect.anchoredPosition = slideFrom;
 
         float elapsed = 0f;
-        const float inTime = 0.34f;
+        const float inTime = 0.42f;
         while (elapsed < inTime)
         {
             elapsed += Time.unscaledDeltaTime;
@@ -212,11 +225,11 @@ public class RetentionOverlayView : MonoBehaviour
         if (alertRect != null)
             alertRect.anchoredPosition = basePosition;
 
-        float hold = _currentMode == RetentionSceneMode.MainMenu ? 2.15f : 1.65f;
+        float hold = _currentMode == RetentionSceneMode.MainMenu ? 2.05f : (_currentMode == RetentionSceneMode.Result ? 3.25f : 1.65f);
         yield return new WaitForSecondsRealtime(hold);
 
         elapsed = 0f;
-        const float outTime = 0.42f;
+        const float outTime = 0.5f;
         while (elapsed < outTime)
         {
             elapsed += Time.unscaledDeltaTime;
@@ -360,14 +373,14 @@ public class RetentionOverlayView : MonoBehaviour
         _menuStackRect.anchorMin = new Vector2(0f, 1f);
         _menuStackRect.anchorMax = new Vector2(0f, 1f);
         _menuStackRect.pivot = new Vector2(0f, 1f);
-        _menuStackRect.anchoredPosition = new Vector2(40f, -70f);
+        _menuStackRect.anchoredPosition = new Vector2(44f, -74f);
         _menuStackBasePosition = _menuStackRect.anchoredPosition;
-        _menuStackRect.sizeDelta = new Vector2(470f, 240f);
+        _menuStackRect.sizeDelta = new Vector2(455f, 236f);
 
         VerticalLayoutGroup vertical = menuStack.GetComponent<VerticalLayoutGroup>();
         if (vertical != null)
         {
-            vertical.spacing = 9f;
+            vertical.spacing = 10f;
             vertical.padding = new RectOffset(0, 0, 0, 0);
             vertical.childControlWidth = true;
             vertical.childControlHeight = false;
@@ -381,8 +394,8 @@ public class RetentionOverlayView : MonoBehaviour
             if (elements[i].gameObject == menuStack)
                 continue;
 
-            elements[i].preferredHeight = 68f;
-            elements[i].minHeight = 64f;
+            elements[i].preferredHeight = 66f;
+            elements[i].minHeight = 62f;
         }
 
         Image[] images = menuStack.GetComponentsInChildren<Image>(true);
@@ -390,15 +403,15 @@ public class RetentionOverlayView : MonoBehaviour
         {
             if (images[i].gameObject.name == "AccentBar")
             {
-                images[i].color = new Color(0.58f, 1f, 0.86f, 0.26f);
+                images[i].color = new Color(0.58f, 1f, 0.86f, 0.2f);
                 RectTransform accentRect = images[i].GetComponent<RectTransform>();
                 if (accentRect != null)
                     accentRect.sizeDelta = new Vector2(2f, 0f);
             }
             else
             {
-                images[i].color = new Color(0.012f, 0.024f, 0.03f, 0.24f);
-                EnsureOutline(images[i], new Color(0.56f, 1f, 0.86f, 0.045f), new Vector2(1f, -1f));
+                images[i].color = new Color(0.012f, 0.024f, 0.03f, 0.2f);
+                EnsureOutline(images[i], new Color(0.56f, 1f, 0.86f, 0.055f), new Vector2(1f, -1f));
             }
         }
 
@@ -421,7 +434,7 @@ public class RetentionOverlayView : MonoBehaviour
             _clearanceRect.pivot = new Vector2(1f, 1f);
             _clearanceRect.anchoredPosition = new Vector2(-34f, -18f);
             _clearanceRect.sizeDelta = new Vector2(340f, 30f);
-            SetClearanceAlpha(0.48f, new Color(0.012f, 0.024f, 0.03f, 0.22f));
+            SetClearanceAlpha(0.5f, new Color(0.012f, 0.024f, 0.03f, 0.25f));
             SetTextActive(_clearanceTitleText, false);
             SetTextActive(_suspicionText, false);
             SetTextActive(_observationText, false);
@@ -456,11 +469,11 @@ public class RetentionOverlayView : MonoBehaviour
 
         if (_currentMode == RetentionSceneMode.Result)
         {
-            alertRect.anchorMin = new Vector2(0.5f, 0f);
-            alertRect.anchorMax = new Vector2(0.5f, 0f);
-            alertRect.pivot = new Vector2(0.5f, 0f);
-            alertRect.anchoredPosition = new Vector2(0f, 28f);
-            alertRect.sizeDelta = new Vector2(460f, 48f);
+            alertRect.anchorMin = new Vector2(0.5f, 0.39f);
+            alertRect.anchorMax = new Vector2(0.5f, 0.39f);
+            alertRect.pivot = new Vector2(0.5f, 0.5f);
+            alertRect.anchoredPosition = Vector2.zero;
+            alertRect.sizeDelta = new Vector2(500f, 22f);
         }
         else if (_currentMode == RetentionSceneMode.Quiz)
         {
@@ -487,33 +500,53 @@ public class RetentionOverlayView : MonoBehaviour
 
         if (_alertImage != null)
         {
-            _alertImage.color = new Color(0.014f, 0.026f, 0.032f, _currentMode == RetentionSceneMode.Result ? 0.28f : 0.24f);
-            EnsureOutline(_alertImage, new Color(0.64f, 1f, 0.9f, 0.06f), new Vector2(1f, -1f));
+            float alpha = _currentMode == RetentionSceneMode.Result ? 0f : 0.2f;
+            _alertImage.color = new Color(0.014f, 0.026f, 0.032f, alpha);
+            EnsureOutline(_alertImage, new Color(0.64f, 1f, 0.9f, _currentMode == RetentionSceneMode.Result ? 0f : 0.08f), new Vector2(1f, -1f));
         }
+
+        EnsureAlertDecoration(type);
 
         if (_alertCaptionText != null)
         {
-            _alertCaptionText.fontSize = 11f;
-            _alertCaptionText.alignment = TextAlignmentOptions.Center;
-            _alertCaptionText.enableWordWrapping = false;
-            _alertCaptionText.overflowMode = TextOverflowModes.Ellipsis;
-            SetTextRect(_alertCaptionText, new Vector2(16f, alertRect.sizeDelta.y - 20f), new Vector2(-16f, -6f));
+            bool showCaption = _currentMode != RetentionSceneMode.Result;
+            _alertCaptionText.gameObject.SetActive(showCaption);
+            if (showCaption)
+            {
+                _alertCaptionText.fontSize = 10.5f;
+                _alertCaptionText.alignment = TextAlignmentOptions.Center;
+                _alertCaptionText.enableWordWrapping = false;
+                _alertCaptionText.overflowMode = TextOverflowModes.Ellipsis;
+                SetTextRect(_alertCaptionText, new Vector2(16f, alertRect.sizeDelta.y - 20f), new Vector2(-16f, -6f));
+            }
         }
 
         if (_alertText != null)
         {
-            _alertText.fontSize = _currentMode == RetentionSceneMode.Result ? 17f : 18f;
+            bool resultLine = _currentMode == RetentionSceneMode.Result;
+            _alertText.fontSize = resultLine ? 13.5f : 17.5f;
             _alertText.alignment = TextAlignmentOptions.Center;
             _alertText.enableWordWrapping = false;
             _alertText.overflowMode = TextOverflowModes.Ellipsis;
-            SetTextRect(_alertText, new Vector2(18f, 8f), new Vector2(-18f, -21f));
+            SetTextRect(_alertText, resultLine ? new Vector2(26f, 0f) : new Vector2(18f, 8f), resultLine ? new Vector2(-26f, 0f) : new Vector2(-18f, -21f));
         }
+    }
+
+    private bool ShouldShowAlertInCurrentLayout()
+    {
+        if (_currentMode != RetentionSceneMode.Result)
+            return true;
+
+        return Screen.height >= 820 && Screen.width >= 900;
     }
 
     private Vector2 GetToastSlideOffset()
     {
         if (_currentMode == RetentionSceneMode.MainMenu)
             return new Vector2(18f, 0f);
+
+        if (_currentMode == RetentionSceneMode.Result)
+            return Vector2.zero;
 
         return new Vector2(0f, -12f);
     }
@@ -530,7 +563,7 @@ public class RetentionOverlayView : MonoBehaviour
         if (_clearanceImage != null)
         {
             _clearanceImage.color = background;
-            EnsureOutline(_clearanceImage, new Color(0.7f, 1f, 0.9f, 0.14f), new Vector2(1f, -1f));
+            EnsureOutline(_clearanceImage, new Color(0.7f, 1f, 0.9f, 0.18f), new Vector2(1f, -1f));
         }
     }
 
@@ -545,7 +578,7 @@ public class RetentionOverlayView : MonoBehaviour
             if (_currentMode == RetentionSceneMode.MainMenu)
             {
                 if (_menuStackGroup != null)
-                    _menuStackGroup.alpha = 0.78f + Mathf.Sin(time * 0.68f) * 0.035f;
+                    _menuStackGroup.alpha = 0.76f + Mathf.Sin(time * 0.68f) * 0.032f;
 
                 if (_menuStackRect != null && _glitchRoutine == null)
                     _menuStackRect.anchoredPosition = _menuStackBasePosition + new Vector2(0f, Mathf.Sin(time * 0.5f) * 0.85f);
@@ -566,7 +599,7 @@ public class RetentionOverlayView : MonoBehaviour
             }
             else if (_currentMode == RetentionSceneMode.Quiz && _clearanceGroup != null && clearanceWidget != null && clearanceWidget.activeSelf)
             {
-                _clearanceGroup.alpha = 0.42f + Mathf.Sin(time * 0.72f) * 0.04f;
+                _clearanceGroup.alpha = 0.46f + Mathf.Sin(time * 0.72f) * 0.035f;
             }
 
             yield return null;
@@ -580,7 +613,7 @@ public class RetentionOverlayView : MonoBehaviour
         if (_clearanceGroup == null)
             yield break;
 
-        float target = rare ? 0.58f : 0.48f;
+        float target = rare ? 0.6f : 0.5f;
         float elapsed = 0f;
         const float inTime = 0.42f;
 
@@ -667,7 +700,7 @@ public class RetentionOverlayView : MonoBehaviour
         if (title != null)
         {
             title.fontSize = 14f;
-            title.color = new Color(0.62f, 1f, 0.88f, 0.72f);
+            title.color = new Color(0.62f, 1f, 0.88f, 0.74f);
             title.enableWordWrapping = false;
             title.overflowMode = TextOverflowModes.Ellipsis;
             title.characterSpacing = 2f;
@@ -676,8 +709,11 @@ public class RetentionOverlayView : MonoBehaviour
 
         if (value != null)
         {
-            value.fontSize = 21f;
-            value.color = new Color(0.9f, 0.98f, 0.96f, 0.88f);
+            value.fontSize = 19.5f;
+            value.enableAutoSizing = true;
+            value.fontSizeMin = 17f;
+            value.fontSizeMax = 19.5f;
+            value.color = new Color(0.9f, 0.98f, 0.96f, 0.9f);
             value.enableWordWrapping = false;
             value.overflowMode = TextOverflowModes.Ellipsis;
             value.characterSpacing = 0f;
@@ -699,6 +735,20 @@ public class RetentionOverlayView : MonoBehaviour
         EnsureWidgetDecoration("LoginStreakWidget");
     }
 
+    private void EnsureAlertDecoration(RetentionAlertType type)
+    {
+        if (alertRect == null)
+            return;
+
+        Color accent = GetAccentColor(type);
+        float topAlpha = _currentMode == RetentionSceneMode.Result ? 0.13f : 0.22f;
+        float bottomAlpha = _currentMode == RetentionSceneMode.Result ? 0.06f : 0.12f;
+        float sideAlpha = _currentMode == RetentionSceneMode.Result ? 0.22f : 0.32f;
+        CreateLineIfMissing(alertRect, "AlertSignalTop", new Vector2(0.08f, 1f), new Vector2(0.92f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -1f), new Vector2(0f, 1f), new Color(accent.r, accent.g, accent.b, topAlpha));
+        CreateLineIfMissing(alertRect, "AlertSignalBottom", new Vector2(0.18f, 0f), new Vector2(0.82f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Color(1f, 0.72f, 0.28f, bottomAlpha));
+        CreateLineIfMissing(alertRect, "AlertSignalLeft", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0f), new Vector2(2f, 18f), new Color(accent.r, accent.g, accent.b, sideAlpha));
+    }
+
     private void EnsureWidgetDecoration(string widgetName)
     {
         GameObject widget = FindChildGameObject(widgetName);
@@ -716,8 +766,25 @@ public class RetentionOverlayView : MonoBehaviour
 
     private static void CreateLineIfMissing(RectTransform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 anchoredPosition, Vector2 sizeDelta, Color color)
     {
-        if (parent.Find(name) != null)
+        Transform existing = parent.Find(name);
+        if (existing != null)
+        {
+            RectTransform existingRect = existing.GetComponent<RectTransform>();
+            if (existingRect != null)
+            {
+                existingRect.anchorMin = anchorMin;
+                existingRect.anchorMax = anchorMax;
+                existingRect.pivot = pivot;
+                existingRect.anchoredPosition = anchoredPosition;
+                existingRect.sizeDelta = sizeDelta;
+            }
+
+            Image existingImage = existing.GetComponent<Image>();
+            if (existingImage != null)
+                existingImage.color = color;
+
             return;
+        }
 
         GameObject lineObject = new GameObject(name, typeof(RectTransform), typeof(Image));
         RectTransform lineRect = lineObject.GetComponent<RectTransform>();
@@ -767,16 +834,19 @@ public class RetentionOverlayView : MonoBehaviour
 
         if (title)
         {
-            text.fontSize = 14f;
+            text.fontSize = 14.5f;
             text.fontStyle = FontStyles.Bold;
-            text.color = new Color(0.62f, 1f, 0.88f, 0.72f);
+            text.color = new Color(0.62f, 1f, 0.88f, 0.74f);
             SetTextRect(text, new Vector2(20f, 43f), new Vector2(-20f, -8f));
         }
         else
         {
-            text.fontSize = 21f;
+            text.fontSize = 19.5f;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 17f;
+            text.fontSizeMax = 19.5f;
             text.fontStyle = FontStyles.Normal;
-            text.color = new Color(0.9f, 0.98f, 0.96f, 0.88f);
+            text.color = new Color(0.9f, 0.98f, 0.96f, 0.9f);
             SetTextRect(text, new Vector2(20f, 10f), new Vector2(-20f, -30f));
         }
 
@@ -888,6 +958,51 @@ public class RetentionOverlayView : MonoBehaviour
             return "Скрытый протокол добавлен в архив";
 
         return CompactLine(message, 38);
+    }
+
+    private static string SimplifyMenuMessage(string message)
+    {
+        if (string.IsNullOrEmpty(message))
+            return string.Empty;
+
+        string lower = message.ToLowerInvariant();
+        if (lower.Contains("архив предыдущих проверок"))
+            return "Архив проверок синхронизирован";
+
+        if (lower.Contains("сравнивает текущую реакцию"))
+            return "Сверка реакции с архивом";
+
+        if (lower.Contains("повторная проверка"))
+            return "Рекомендован повторный протокол";
+
+        if (lower.Contains("некоторые протоколы"))
+            return "Протоколы обновляются ежедневно";
+
+        if (lower.Contains("скрытый анализатор"))
+            return "Скрытый анализ активен";
+
+        if (lower.Contains("аномалия:"))
+            return "Аномалия внутренней сверки";
+
+        if (lower.Contains("протокол не был объявлен"))
+            return "Закрытый протокол наблюдает";
+
+        if (lower.Contains("несовпадение профиля"))
+            return "Архив переиндексирует профиль";
+
+        if (lower.Contains("ночной протокол"))
+            return "Ночной протокол активен";
+
+        if (lower.Contains("ночная смена"))
+            return "Ночная смена зафиксировала сдвиг";
+
+        if (lower.Contains("скрытый режим анализа"))
+            return "Скрытый режим анализа включен";
+
+        if (lower.Contains("тихий контур"))
+            return "Тихий контур наблюдения активен";
+
+        return message;
     }
 
     private static string CompactLine(string message, int maxLength)

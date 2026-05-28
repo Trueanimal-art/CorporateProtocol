@@ -29,10 +29,10 @@ public static class RetentionOverlayViewFallback
         menuRect.anchorMin = new Vector2(0f, 1f);
         menuRect.anchorMax = new Vector2(0f, 1f);
         menuRect.pivot = new Vector2(0f, 1f);
-        menuRect.anchoredPosition = new Vector2(40f, -70f);
-        menuRect.sizeDelta = new Vector2(470f, 240f);
+        menuRect.anchoredPosition = new Vector2(44f, -74f);
+        menuRect.sizeDelta = new Vector2(455f, 236f);
         VerticalLayoutGroup layout = menuStack.AddComponent<VerticalLayoutGroup>();
-        layout.spacing = 9f;
+        layout.spacing = 10f;
         layout.childControlWidth = true;
         layout.childControlHeight = false;
         layout.childForceExpandHeight = false;
@@ -55,7 +55,7 @@ public static class RetentionOverlayViewFallback
         GameObject alert = CreateRect("RareAlertWidget", safeRoot.GetComponent<RectTransform>());
         alert.AddComponent<CanvasGroup>();
         Image alertImage = alert.AddComponent<Image>();
-        alertImage.color = new Color(0.02f, 0.05f, 0.06f, 0.92f);
+        alertImage.color = new Color(0.014f, 0.026f, 0.032f, 0.22f);
         alertImage.raycastTarget = false;
         RectTransform alertRect = alert.GetComponent<RectTransform>();
         alertRect.anchorMin = new Vector2(0.5f, 1f);
@@ -63,8 +63,8 @@ public static class RetentionOverlayViewFallback
         alertRect.pivot = new Vector2(0.5f, 1f);
         alertRect.anchoredPosition = new Vector2(0f, -22f);
         alertRect.sizeDelta = new Vector2(460f, 48f);
-        CreateText(alertRect, "RareAlertCaption", "SYSTEM NOTICE", 11f, new Vector2(18f, 30f), new Vector2(-18f, -6f));
-        CreateText(alertRect, "RareAlertValue", "Система наблюдения активна.", 18f, new Vector2(18f, 8f), new Vector2(-18f, -21f));
+        CreateText(alertRect, "RareAlertCaption", "SYSTEM NOTICE", 10.5f, new Vector2(18f, 30f), new Vector2(-18f, -6f));
+        CreateText(alertRect, "RareAlertValue", "Система наблюдения активна.", 17.5f, new Vector2(18f, 8f), new Vector2(-18f, -21f));
 
         GameObject scanline = CreateRect("ScanlineVeil", canvasRect);
         Image scanlineImage = scanline.AddComponent<Image>();
@@ -78,15 +78,15 @@ public static class RetentionOverlayViewFallback
     {
         GameObject widget = CreateRect(name, parent);
         Image image = widget.AddComponent<Image>();
-        image.color = new Color(0.012f, 0.024f, 0.03f, 0.24f);
+        image.color = new Color(0.012f, 0.024f, 0.03f, 0.2f);
         image.raycastTarget = false;
         LayoutElement layout = widget.AddComponent<LayoutElement>();
-        layout.preferredHeight = 68f;
-        layout.minHeight = 64f;
+        layout.preferredHeight = 66f;
+        layout.minHeight = 62f;
 
         RectTransform rect = widget.GetComponent<RectTransform>();
-        CreateText(rect, titleName, title, 14f, new Vector2(20f, 43f), new Vector2(-20f, -8f));
-        CreateText(rect, valueName, value, 21f, new Vector2(20f, 10f), new Vector2(-20f, -30f));
+        CreateText(rect, titleName, title, 14.5f, new Vector2(20f, 43f), new Vector2(-20f, -8f));
+        CreateText(rect, valueName, value, 19.5f, new Vector2(20f, 10f), new Vector2(-20f, -30f));
         return widget;
     }
 

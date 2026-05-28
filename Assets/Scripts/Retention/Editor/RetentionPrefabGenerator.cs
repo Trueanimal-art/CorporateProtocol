@@ -20,10 +20,10 @@ public static class RetentionPrefabGenerator
         if (font == null)
             font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(ArialFontPath);
 
-        GameObject daily = CreateInfoWidget("DailyProtocolWidget", "DailyProtocolTitle", "ПРОТОКОЛ", "DailyProtocolValue", "Протокол дня · анализ паттернов", 68f, font);
-        GameObject rotating = CreateInfoWidget("RotatingMessageWidget", "RotatingMessageTitle", "СИГНАЛ", "RotatingMessageValue", "Система наблюдения активна.", 68f, font);
-        GameObject memory = CreateInfoWidget("MemoryWidget", "MemoryTitle", "АРХИВ", "MemoryValue", "Архив сверяется в сигнале.", 68f, font);
-        GameObject streak = CreateInfoWidget("LoginStreakWidget", "LoginStreakTitle", "СЕРИЯ", "LoginStreakValue", "1 день наблюдения", 68f, font);
+        GameObject daily = CreateInfoWidget("DailyProtocolWidget", "DailyProtocolTitle", "ПРОТОКОЛ", "DailyProtocolValue", "Протокол дня · анализ паттернов", 66f, font);
+        GameObject rotating = CreateInfoWidget("RotatingMessageWidget", "RotatingMessageTitle", "СИГНАЛ", "RotatingMessageValue", "Система наблюдения активна.", 66f, font);
+        GameObject memory = CreateInfoWidget("MemoryWidget", "MemoryTitle", "АРХИВ", "MemoryValue", "Архив сверяется в сигнале.", 66f, font);
+        GameObject streak = CreateInfoWidget("LoginStreakWidget", "LoginStreakTitle", "СЕРИЯ", "LoginStreakValue", "1 день наблюдения", 66f, font);
         GameObject clearance = CreateSecurityWidget(font);
         GameObject alert = CreateAlertWidget(font);
 
@@ -85,11 +85,11 @@ public static class RetentionPrefabGenerator
         menuRect.anchorMin = new Vector2(0f, 1f);
         menuRect.anchorMax = new Vector2(0f, 1f);
         menuRect.pivot = new Vector2(0f, 1f);
-        menuRect.anchoredPosition = new Vector2(40f, -70f);
-        menuRect.sizeDelta = new Vector2(470f, 240f);
+        menuRect.anchoredPosition = new Vector2(44f, -74f);
+        menuRect.sizeDelta = new Vector2(455f, 236f);
 
         VerticalLayoutGroup vertical = menuStack.AddComponent<VerticalLayoutGroup>();
-        vertical.spacing = 9f;
+        vertical.spacing = 10f;
         vertical.padding = new RectOffset(0, 0, 0, 0);
         vertical.childControlWidth = true;
         vertical.childControlHeight = false;
@@ -140,16 +140,16 @@ public static class RetentionPrefabGenerator
         rect.sizeDelta = new Vector2(470f, height);
 
         Image image = widget.GetComponent<Image>();
-        image.color = new Color(0.012f, 0.024f, 0.03f, 0.24f);
+        image.color = new Color(0.012f, 0.024f, 0.03f, 0.2f);
         image.raycastTarget = false;
 
         LayoutElement layout = widget.GetComponent<LayoutElement>();
         layout.preferredHeight = height;
         layout.minHeight = height;
 
-        AddAccentBar(rect, new Color(0.58f, 1f, 0.86f, 0.26f));
-        CreateText(rect, titleObjectName, title, font, 14f, FontStyles.Bold, new Color(0.62f, 1f, 0.88f, 0.72f), new Vector2(20f, 43f), new Vector2(-20f, -8f), TextAlignmentOptions.Left);
-        CreateText(rect, valueObjectName, value, font, 21f, FontStyles.Normal, new Color(0.9f, 0.98f, 0.96f, 0.88f), new Vector2(20f, 10f), new Vector2(-20f, -30f), TextAlignmentOptions.Left);
+        AddAccentBar(rect, new Color(0.58f, 1f, 0.86f, 0.2f));
+        CreateText(rect, titleObjectName, title, font, 14.5f, FontStyles.Bold, new Color(0.62f, 1f, 0.88f, 0.74f), new Vector2(20f, 43f), new Vector2(-20f, -8f), TextAlignmentOptions.Left);
+        CreateText(rect, valueObjectName, value, font, 19.5f, FontStyles.Normal, new Color(0.9f, 0.98f, 0.96f, 0.9f), new Vector2(20f, 10f), new Vector2(-20f, -30f), TextAlignmentOptions.Left);
         return widget;
     }
 
@@ -160,12 +160,12 @@ public static class RetentionPrefabGenerator
         rect.sizeDelta = new Vector2(340f, 30f);
 
         Image image = widget.GetComponent<Image>();
-        image.color = new Color(0.012f, 0.024f, 0.03f, 0.16f);
+        image.color = new Color(0.012f, 0.024f, 0.03f, 0.25f);
         image.raycastTarget = false;
 
         AddAccentBar(rect, new Color(0.68f, 0.9f, 1f, 0.28f));
         CreateText(rect, "ClearanceTitle", "", font, 10f, FontStyles.Bold, new Color(0.56f, 0.84f, 1f, 0.6f), new Vector2(14f, 22f), new Vector2(-14f, -4f), TextAlignmentOptions.Left);
-        CreateText(rect, "ClearanceValue", "Наблюдение активно", font, 16f, FontStyles.Normal, new Color(0.82f, 0.94f, 0.92f, 0.72f), new Vector2(14f, 4f), new Vector2(-14f, -4f), TextAlignmentOptions.Center);
+        CreateText(rect, "ClearanceValue", "Наблюдение активно", font, 16.5f, FontStyles.Normal, new Color(0.86f, 0.97f, 0.94f, 0.78f), new Vector2(14f, 4f), new Vector2(-14f, -4f), TextAlignmentOptions.Center);
         CreateText(rect, "SuspicionValue", "", font, 12f, FontStyles.Normal, new Color(0.76f, 0.96f, 0.9f, 0.6f), new Vector2(84f, 22f), new Vector2(-12f, -4f), TextAlignmentOptions.Right);
         CreateText(rect, "ObservationValue", "", font, 12f, FontStyles.Normal, new Color(0.62f, 0.82f, 0.84f, 0.5f), new Vector2(84f, 4f), new Vector2(-12f, -20f), TextAlignmentOptions.Right);
         return widget;
@@ -178,7 +178,7 @@ public static class RetentionPrefabGenerator
         rect.sizeDelta = new Vector2(460f, 48f);
 
         Image image = widget.GetComponent<Image>();
-        image.color = new Color(0.014f, 0.026f, 0.032f, 0.28f);
+        image.color = new Color(0.014f, 0.026f, 0.032f, 0.22f);
         image.raycastTarget = false;
 
         CanvasGroup group = widget.GetComponent<CanvasGroup>();
@@ -186,9 +186,9 @@ public static class RetentionPrefabGenerator
         group.blocksRaycasts = false;
         group.interactable = false;
 
-        AddAccentBar(rect, new Color(0.9f, 0.35f, 0.42f, 0.32f));
-        CreateText(rect, "RareAlertCaption", "SYSTEM NOTICE", font, 11f, FontStyles.Bold, new Color(0.58f, 1f, 0.86f, 0.7f), new Vector2(18f, 30f), new Vector2(-18f, -6f), TextAlignmentOptions.Center);
-        CreateText(rect, "RareAlertValue", "Система наблюдения активна.", font, 18f, FontStyles.Normal, new Color(1f, 1f, 1f, 0.88f), new Vector2(18f, 8f), new Vector2(-18f, -21f), TextAlignmentOptions.Center);
+        AddAccentBar(rect, new Color(0.9f, 0.35f, 0.42f, 0.24f));
+        CreateText(rect, "RareAlertCaption", "SYSTEM NOTICE", font, 10.5f, FontStyles.Bold, new Color(0.58f, 1f, 0.86f, 0.7f), new Vector2(18f, 30f), new Vector2(-18f, -6f), TextAlignmentOptions.Center);
+        CreateText(rect, "RareAlertValue", "Система наблюдения активна.", font, 17.5f, FontStyles.Normal, new Color(1f, 1f, 1f, 0.88f), new Vector2(18f, 8f), new Vector2(-18f, -21f), TextAlignmentOptions.Center);
         return widget;
     }
 

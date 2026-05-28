@@ -23,6 +23,7 @@ public class RetentionSystem : MonoBehaviour
     private Coroutine _menuMessageRoutine;
     private Coroutine _launchAlertRoutine;
     private Coroutine _gameplayStatusRoutine;
+    private Coroutine _resultReactionRoutine;
     private string _lastRotatingMessage;
     private string _lastGameplayStatus;
     private int _menuMessageIndex;
@@ -68,6 +69,7 @@ public class RetentionSystem : MonoBehaviour
         DetachQuiz();
         StopMenuMessageRoutine();
         StopGameplayStatusRoutine();
+        StopResultReactionRoutine();
     }
 
     public void DisableRetentionRuntime()
@@ -92,6 +94,7 @@ public class RetentionSystem : MonoBehaviour
 
         EnsureOverlayView();
         DetachQuiz();
+        StopResultReactionRoutine();
 
         RetentionSessionState state = BuildSessionState();
         bool isMainMenu = IsMainMenuScene(scene);
@@ -203,7 +206,10 @@ public class RetentionSystem : MonoBehaviour
             RetentionEventHub.RaiseAlert("Система завершила анализ", RetentionAlertType.Normal);
 
         if (_view != null)
+        {
             _view.SetSessionState(BuildSessionState());
+            StartResultReactionRoutine(profile);
+        }
     }
 
     private string BuildDominantProfileMemory()
@@ -258,6 +264,55 @@ public class RetentionSystem : MonoBehaviour
             StopCoroutine(_gameplayStatusRoutine);
             _gameplayStatusRoutine = null;
         }
+    }
+
+    private void StartResultReactionRoutine(HiddenPersonalityResult profile)
+    {
+        StopResultReactionRoutine();
+        _resultReactionRoutine = StartCoroutine(ResultReactionRoutine(profile));
+    }
+
+    private void StopResultReactionRoutine()
+    {
+        if (_resultReactionRoutine != null)
+        {
+            StopCoroutine(_resultReactionRoutine);
+            _resultReactionRoutine = null;
+        }
+    }
+
+    private IEnumerator ResultReactionRoutine(HiddenPersonalityResult profile)
+    {
+        yield return new WaitForSecondsRealtime(2.7f);
+
+        if (_view == null || !_view.IsShowingResult)
+        {
+            _resultReactionRoutine = null;
+            yield break;
+        }
+
+        bool rareReaction = profile.unlocked || Random.value < (_rareEvents.IsNightNow() ? 0.2f : 0.1f);
+        string message;
+        RetentionAlertType type;
+
+        if (profile.unlocked)
+        {
+            message = "Обнаружен нестандартный паттерн";
+            type = RetentionAlertType.Rare;
+        }
+        else if (rareReaction)
+        {
+            message = Random.value < 0.5f ? "Архив обновлен" : "Рекомендован повторный протокол";
+            type = RetentionAlertType.Rare;
+        }
+        else
+        {
+            message = "Профиль внесен в архив наблюдения";
+            type = RetentionAlertType.Normal;
+        }
+
+        _view.ShowAlert(message, type);
+        _resultReactionRoutine = null;
     }
 
     private IEnumerator GameplayStatusRoutine()
