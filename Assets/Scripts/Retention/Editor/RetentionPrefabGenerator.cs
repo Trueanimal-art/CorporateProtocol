@@ -20,10 +20,10 @@ public static class RetentionPrefabGenerator
         if (font == null)
             font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(ArialFontPath);
 
-        GameObject daily = CreateInfoWidget("DailyProtocolWidget", "DailyProtocolTitle", "ПРОТОКОЛ ДНЯ", "DailyProtocolValue", "Система обновляет регламент.", 84f, font);
-        GameObject rotating = CreateInfoWidget("RotatingMessageWidget", "RotatingMessageTitle", "СИСТЕМА", "RotatingMessageValue", "Система наблюдения активна.", 84f, font);
-        GameObject memory = CreateInfoWidget("MemoryWidget", "MemoryTitle", "АРХИВ", "MemoryValue", "Архив ожидает первичную проверку.", 84f, font);
-        GameObject streak = CreateInfoWidget("LoginStreakWidget", "LoginStreakTitle", "СЕРИЯ", "LoginStreakValue", "Наблюдение непрерывно: 1 день", 74f, font);
+        GameObject daily = CreateInfoWidget("DailyProtocolWidget", "DailyProtocolTitle", "ПРОТОКОЛ", "DailyProtocolValue", "Протокол дня · анализ паттернов", 68f, font);
+        GameObject rotating = CreateInfoWidget("RotatingMessageWidget", "RotatingMessageTitle", "СИГНАЛ", "RotatingMessageValue", "Система наблюдения активна.", 68f, font);
+        GameObject memory = CreateInfoWidget("MemoryWidget", "MemoryTitle", "АРХИВ", "MemoryValue", "Архив сверяется в сигнале.", 68f, font);
+        GameObject streak = CreateInfoWidget("LoginStreakWidget", "LoginStreakTitle", "СЕРИЯ", "LoginStreakValue", "1 день наблюдения", 68f, font);
         GameObject clearance = CreateSecurityWidget(font);
         GameObject alert = CreateAlertWidget(font);
 
@@ -85,11 +85,11 @@ public static class RetentionPrefabGenerator
         menuRect.anchorMin = new Vector2(0f, 1f);
         menuRect.anchorMax = new Vector2(0f, 1f);
         menuRect.pivot = new Vector2(0f, 1f);
-        menuRect.anchoredPosition = new Vector2(24f, -24f);
-        menuRect.sizeDelta = new Vector2(570f, 370f);
+        menuRect.anchoredPosition = new Vector2(40f, -70f);
+        menuRect.sizeDelta = new Vector2(470f, 240f);
 
         VerticalLayoutGroup vertical = menuStack.AddComponent<VerticalLayoutGroup>();
-        vertical.spacing = 10f;
+        vertical.spacing = 9f;
         vertical.padding = new RectOffset(0, 0, 0, 0);
         vertical.childControlWidth = true;
         vertical.childControlHeight = false;
@@ -101,7 +101,6 @@ public static class RetentionPrefabGenerator
 
         InstantiateWidget("DailyProtocolWidget", menuRect);
         InstantiateWidget("RotatingMessageWidget", menuRect);
-        InstantiateWidget("MemoryWidget", menuRect);
         InstantiateWidget("LoginStreakWidget", menuRect);
 
         GameObject clearance = InstantiateWidget("SecurityClearanceWidget", safeRect);
@@ -109,8 +108,8 @@ public static class RetentionPrefabGenerator
         clearanceRect.anchorMin = new Vector2(1f, 1f);
         clearanceRect.anchorMax = new Vector2(1f, 1f);
         clearanceRect.pivot = new Vector2(1f, 1f);
-        clearanceRect.anchoredPosition = new Vector2(-24f, -24f);
-        clearanceRect.sizeDelta = new Vector2(430f, 160f);
+        clearanceRect.anchoredPosition = new Vector2(-34f, -18f);
+        clearanceRect.sizeDelta = new Vector2(340f, 30f);
 
         GameObject alert = InstantiateWidget("RareAlertWidget", safeRect);
         RectTransform alertRect = alert.GetComponent<RectTransform>();
@@ -118,7 +117,7 @@ public static class RetentionPrefabGenerator
         alertRect.anchorMax = new Vector2(0.5f, 1f);
         alertRect.pivot = new Vector2(0.5f, 1f);
         alertRect.anchoredPosition = new Vector2(0f, -22f);
-        alertRect.sizeDelta = new Vector2(760f, 132f);
+        alertRect.sizeDelta = new Vector2(460f, 48f);
 
         AssignFont(canvasObject, font);
         SavePrefab(canvasObject, ResourcesFolder + "/RetentionOverlayCanvas.prefab");
@@ -138,37 +137,37 @@ public static class RetentionPrefabGenerator
     {
         GameObject widget = new GameObject(objectName, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
         RectTransform rect = widget.GetComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(570f, height);
+        rect.sizeDelta = new Vector2(470f, height);
 
         Image image = widget.GetComponent<Image>();
-        image.color = new Color(0.015f, 0.035f, 0.04f, 0.86f);
+        image.color = new Color(0.012f, 0.024f, 0.03f, 0.24f);
         image.raycastTarget = false;
 
         LayoutElement layout = widget.GetComponent<LayoutElement>();
         layout.preferredHeight = height;
         layout.minHeight = height;
 
-        AddAccentBar(rect, new Color(0.28f, 0.92f, 0.82f, 0.72f));
-        CreateText(rect, titleObjectName, title, font, 13f, FontStyles.Bold, new Color(0.39f, 0.96f, 0.86f, 1f), new Vector2(18f, height - 31f), new Vector2(-18f, -8f), TextAlignmentOptions.Left);
-        CreateText(rect, valueObjectName, value, font, 19f, FontStyles.Normal, new Color(0.82f, 0.92f, 0.93f, 1f), new Vector2(18f, 12f), new Vector2(-18f, -(height - 42f)), TextAlignmentOptions.Left);
+        AddAccentBar(rect, new Color(0.58f, 1f, 0.86f, 0.26f));
+        CreateText(rect, titleObjectName, title, font, 14f, FontStyles.Bold, new Color(0.62f, 1f, 0.88f, 0.72f), new Vector2(20f, 43f), new Vector2(-20f, -8f), TextAlignmentOptions.Left);
+        CreateText(rect, valueObjectName, value, font, 21f, FontStyles.Normal, new Color(0.9f, 0.98f, 0.96f, 0.88f), new Vector2(20f, 10f), new Vector2(-20f, -30f), TextAlignmentOptions.Left);
         return widget;
     }
 
     private static GameObject CreateSecurityWidget(TMP_FontAsset font)
     {
-        GameObject widget = new GameObject("SecurityClearanceWidget", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+        GameObject widget = new GameObject("SecurityClearanceWidget", typeof(RectTransform), typeof(Image), typeof(CanvasGroup), typeof(LayoutElement));
         RectTransform rect = widget.GetComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(430f, 160f);
+        rect.sizeDelta = new Vector2(340f, 30f);
 
         Image image = widget.GetComponent<Image>();
-        image.color = new Color(0.018f, 0.027f, 0.032f, 0.88f);
+        image.color = new Color(0.012f, 0.024f, 0.03f, 0.16f);
         image.raycastTarget = false;
 
-        AddAccentBar(rect, new Color(0.68f, 0.9f, 1f, 0.78f));
-        CreateText(rect, "ClearanceTitle", "ДОПУСК / НАБЛЮДЕНИЕ", font, 13f, FontStyles.Bold, new Color(0.56f, 0.84f, 1f, 1f), new Vector2(18f, 124f), new Vector2(-18f, -8f), TextAlignmentOptions.Left);
-        CreateText(rect, "ClearanceValue", "Допуск: C2", font, 24f, FontStyles.Bold, Color.white, new Vector2(18f, 84f), new Vector2(-18f, -40f), TextAlignmentOptions.Left);
-        CreateText(rect, "SuspicionValue", "Индекс подозрения: 42%", font, 18f, FontStyles.Normal, new Color(0.83f, 0.94f, 0.95f, 1f), new Vector2(18f, 52f), new Vector2(-18f, -76f), TextAlignmentOptions.Left);
-        CreateText(rect, "ObservationValue", "Статус наблюдения: активен\nКатегория риска: средняя", font, 16f, FontStyles.Normal, new Color(0.68f, 0.82f, 0.84f, 1f), new Vector2(18f, 12f), new Vector2(-18f, -108f), TextAlignmentOptions.Left);
+        AddAccentBar(rect, new Color(0.68f, 0.9f, 1f, 0.28f));
+        CreateText(rect, "ClearanceTitle", "", font, 10f, FontStyles.Bold, new Color(0.56f, 0.84f, 1f, 0.6f), new Vector2(14f, 22f), new Vector2(-14f, -4f), TextAlignmentOptions.Left);
+        CreateText(rect, "ClearanceValue", "Наблюдение активно", font, 16f, FontStyles.Normal, new Color(0.82f, 0.94f, 0.92f, 0.72f), new Vector2(14f, 4f), new Vector2(-14f, -4f), TextAlignmentOptions.Center);
+        CreateText(rect, "SuspicionValue", "", font, 12f, FontStyles.Normal, new Color(0.76f, 0.96f, 0.9f, 0.6f), new Vector2(84f, 22f), new Vector2(-12f, -4f), TextAlignmentOptions.Right);
+        CreateText(rect, "ObservationValue", "", font, 12f, FontStyles.Normal, new Color(0.62f, 0.82f, 0.84f, 0.5f), new Vector2(84f, 4f), new Vector2(-12f, -20f), TextAlignmentOptions.Right);
         return widget;
     }
 
@@ -176,10 +175,10 @@ public static class RetentionPrefabGenerator
     {
         GameObject widget = new GameObject("RareAlertWidget", typeof(RectTransform), typeof(Image), typeof(CanvasGroup), typeof(LayoutElement));
         RectTransform rect = widget.GetComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(760f, 132f);
+        rect.sizeDelta = new Vector2(460f, 48f);
 
         Image image = widget.GetComponent<Image>();
-        image.color = new Color(0.018f, 0.04f, 0.045f, 0.94f);
+        image.color = new Color(0.014f, 0.026f, 0.032f, 0.28f);
         image.raycastTarget = false;
 
         CanvasGroup group = widget.GetComponent<CanvasGroup>();
@@ -187,9 +186,9 @@ public static class RetentionPrefabGenerator
         group.blocksRaycasts = false;
         group.interactable = false;
 
-        AddAccentBar(rect, new Color(0.9f, 0.35f, 0.42f, 0.9f));
-        CreateText(rect, "RareAlertCaption", "СИСТЕМНОЕ СООБЩЕНИЕ", font, 14f, FontStyles.Bold, new Color(0.39f, 1f, 0.86f, 1f), new Vector2(20f, 96f), new Vector2(-20f, -12f), TextAlignmentOptions.Center);
-        CreateText(rect, "RareAlertValue", "Система наблюдения активна.", font, 22f, FontStyles.Normal, Color.white, new Vector2(24f, 18f), new Vector2(-24f, -44f), TextAlignmentOptions.Center);
+        AddAccentBar(rect, new Color(0.9f, 0.35f, 0.42f, 0.32f));
+        CreateText(rect, "RareAlertCaption", "SYSTEM NOTICE", font, 11f, FontStyles.Bold, new Color(0.58f, 1f, 0.86f, 0.7f), new Vector2(18f, 30f), new Vector2(-18f, -6f), TextAlignmentOptions.Center);
+        CreateText(rect, "RareAlertValue", "Система наблюдения активна.", font, 18f, FontStyles.Normal, new Color(1f, 1f, 1f, 0.88f), new Vector2(18f, 8f), new Vector2(-18f, -21f), TextAlignmentOptions.Center);
         return widget;
     }
 

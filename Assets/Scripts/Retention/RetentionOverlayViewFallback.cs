@@ -29,28 +29,28 @@ public static class RetentionOverlayViewFallback
         menuRect.anchorMin = new Vector2(0f, 1f);
         menuRect.anchorMax = new Vector2(0f, 1f);
         menuRect.pivot = new Vector2(0f, 1f);
-        menuRect.anchoredPosition = new Vector2(24f, -24f);
-        menuRect.sizeDelta = new Vector2(560f, 340f);
+        menuRect.anchoredPosition = new Vector2(40f, -70f);
+        menuRect.sizeDelta = new Vector2(470f, 240f);
         VerticalLayoutGroup layout = menuStack.AddComponent<VerticalLayoutGroup>();
-        layout.spacing = 10f;
+        layout.spacing = 9f;
         layout.childControlWidth = true;
         layout.childControlHeight = false;
         layout.childForceExpandHeight = false;
 
-        CreateWidget(menuRect, "DailyProtocolWidget", "DailyProtocolTitle", "ПРОТОКОЛ ДНЯ", "DailyProtocolValue", "Система обновляет регламент.");
-        CreateWidget(menuRect, "RotatingMessageWidget", "RotatingMessageTitle", "СИСТЕМА", "RotatingMessageValue", "Система наблюдения активна.");
-        CreateWidget(menuRect, "MemoryWidget", "MemoryTitle", "АРХИВ", "MemoryValue", "Архив ожидает первичную проверку.");
-        CreateWidget(menuRect, "LoginStreakWidget", "LoginStreakTitle", "СЕРИЯ", "LoginStreakValue", "Наблюдение непрерывно: 1 день");
+        CreateWidget(menuRect, "DailyProtocolWidget", "DailyProtocolTitle", "ПРОТОКОЛ", "DailyProtocolValue", "Протокол дня · анализ паттернов");
+        CreateWidget(menuRect, "RotatingMessageWidget", "RotatingMessageTitle", "СИГНАЛ", "RotatingMessageValue", "Система наблюдения активна.");
+        CreateWidget(menuRect, "LoginStreakWidget", "LoginStreakTitle", "СЕРИЯ", "LoginStreakValue", "1 день наблюдения");
 
         GameObject clearance = CreateWidget(safeRoot.GetComponent<RectTransform>(), "SecurityClearanceWidget", "ClearanceTitle", "ДОПУСК", "ClearanceValue", "Допуск: C2");
+        clearance.AddComponent<CanvasGroup>();
         RectTransform clearanceRect = clearance.GetComponent<RectTransform>();
         clearanceRect.anchorMin = new Vector2(1f, 1f);
         clearanceRect.anchorMax = new Vector2(1f, 1f);
         clearanceRect.pivot = new Vector2(1f, 1f);
-        clearanceRect.anchoredPosition = new Vector2(-24f, -24f);
-        clearanceRect.sizeDelta = new Vector2(420f, 150f);
-        CreateText(clearanceRect, "SuspicionValue", "Индекс подозрения: 42%", 18f, new Vector2(16f, 45f), new Vector2(-16f, 20f));
-        CreateText(clearanceRect, "ObservationValue", "Статус наблюдения: активен", 16f, new Vector2(16f, 8f), new Vector2(-16f, 54f));
+        clearanceRect.anchoredPosition = new Vector2(-34f, -18f);
+        clearanceRect.sizeDelta = new Vector2(340f, 30f);
+        CreateText(clearanceRect, "SuspicionValue", "", 12f, new Vector2(84f, 35f), new Vector2(-12f, -10f));
+        CreateText(clearanceRect, "ObservationValue", "", 12f, new Vector2(84f, 10f), new Vector2(-12f, -34f));
 
         GameObject alert = CreateRect("RareAlertWidget", safeRoot.GetComponent<RectTransform>());
         alert.AddComponent<CanvasGroup>();
@@ -62,9 +62,9 @@ public static class RetentionOverlayViewFallback
         alertRect.anchorMax = new Vector2(0.5f, 1f);
         alertRect.pivot = new Vector2(0.5f, 1f);
         alertRect.anchoredPosition = new Vector2(0f, -22f);
-        alertRect.sizeDelta = new Vector2(740f, 128f);
-        CreateText(alertRect, "RareAlertCaption", "СИСТЕМНОЕ СООБЩЕНИЕ", 16f, new Vector2(18f, 92f), new Vector2(-18f, 12f));
-        CreateText(alertRect, "RareAlertValue", "Система наблюдения активна.", 22f, new Vector2(18f, 16f), new Vector2(-18f, 42f));
+        alertRect.sizeDelta = new Vector2(460f, 48f);
+        CreateText(alertRect, "RareAlertCaption", "SYSTEM NOTICE", 11f, new Vector2(18f, 30f), new Vector2(-18f, -6f));
+        CreateText(alertRect, "RareAlertValue", "Система наблюдения активна.", 18f, new Vector2(18f, 8f), new Vector2(-18f, -21f));
 
         GameObject scanline = CreateRect("ScanlineVeil", canvasRect);
         Image scanlineImage = scanline.AddComponent<Image>();
@@ -78,14 +78,15 @@ public static class RetentionOverlayViewFallback
     {
         GameObject widget = CreateRect(name, parent);
         Image image = widget.AddComponent<Image>();
-        image.color = new Color(0.015f, 0.035f, 0.04f, 0.82f);
+        image.color = new Color(0.012f, 0.024f, 0.03f, 0.24f);
         image.raycastTarget = false;
         LayoutElement layout = widget.AddComponent<LayoutElement>();
-        layout.preferredHeight = 76f;
+        layout.preferredHeight = 68f;
+        layout.minHeight = 64f;
 
         RectTransform rect = widget.GetComponent<RectTransform>();
-        CreateText(rect, titleName, title, 14f, new Vector2(14f, 45f), new Vector2(-14f, 8f));
-        CreateText(rect, valueName, value, 19f, new Vector2(14f, 10f), new Vector2(-14f, 35f));
+        CreateText(rect, titleName, title, 14f, new Vector2(20f, 43f), new Vector2(-20f, -8f));
+        CreateText(rect, valueName, value, 21f, new Vector2(20f, 10f), new Vector2(-20f, -30f));
         return widget;
     }
 
@@ -94,12 +95,12 @@ public static class RetentionOverlayViewFallback
         GameObject textObject = CreateRect(name, parent);
         RectTransform rect = textObject.GetComponent<RectTransform>();
         rect.offsetMin = offsetMin;
-        rect.offsetMax = -offsetMax;
+        rect.offsetMax = offsetMax;
 
         TextMeshProUGUI text = textObject.AddComponent<TextMeshProUGUI>();
         text.text = value;
         text.fontSize = fontSize;
-        text.color = new Color(0.78f, 0.92f, 0.92f, 1f);
+        text.color = new Color(0.9f, 0.98f, 0.96f, 0.88f);
         text.enableWordWrapping = true;
         text.overflowMode = TextOverflowModes.Ellipsis;
         text.raycastTarget = false;

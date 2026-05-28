@@ -25,6 +25,7 @@ public class SystemCheckOverlay : MonoBehaviour
     private Button _confirmButton;
     private Button _switchButton;
     private Coroutine _showRoutine;
+    private Coroutine _fadeRoutine;
     private bool _quizCompleted;
     private int _answersProcessed;
 
@@ -62,6 +63,12 @@ public class SystemCheckOverlay : MonoBehaviour
         {
             StopCoroutine(_showRoutine);
             _showRoutine = null;
+        }
+
+        if (_fadeRoutine != null)
+        {
+            StopCoroutine(_fadeRoutine);
+            _fadeRoutine = null;
         }
 
         HideOverlayImmediate();
@@ -151,6 +158,16 @@ public class SystemCheckOverlay : MonoBehaviour
         _overlayRoot.SetAsLastSibling();
         _messageText.text = PromptText;
         _overlayRoot.gameObject.SetActive(true);
+
+        CanvasGroup canvasGroup = _overlayRoot.GetComponent<CanvasGroup>();
+        if (canvasGroup != null)
+        {
+            if (_fadeRoutine != null)
+                StopCoroutine(_fadeRoutine);
+
+            canvasGroup.alpha = 0f;
+            _fadeRoutine = StartCoroutine(FadeOverlayIn(canvasGroup));
+        }
     }
 
     private void HideOverlayImmediate()
@@ -159,6 +176,23 @@ public class SystemCheckOverlay : MonoBehaviour
             return;
 
         _overlayRoot.gameObject.SetActive(false);
+    }
+
+    private IEnumerator FadeOverlayIn(CanvasGroup canvasGroup)
+    {
+        float elapsed = 0f;
+        const float duration = 0.22f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            canvasGroup.alpha = t * t * (3f - 2f * t);
+            yield return null;
+        }
+
+        canvasGroup.alpha = 1f;
+        _fadeRoutine = null;
     }
 
     private void EnsureOverlay()
@@ -217,15 +251,18 @@ public class SystemCheckOverlay : MonoBehaviour
         panelRect.anchorMax = new Vector2(0.5f, 0.5f);
         panelRect.pivot = new Vector2(0.5f, 0.5f);
         panelRect.anchoredPosition = panelAnchoredPosition;
-        panelRect.sizeDelta = panelSize;
+        panelRect.sizeDelta = new Vector2(Mathf.Min(panelSize.x, 1120f), Mathf.Min(panelSize.y, 300f));
 
         var panelImage = panelObject.GetComponent<Image>();
-        panelImage.color = new Color(0.11f, 0.08f, 0.12f, 0.95f);
+        panelImage.color = new Color(0.055f, 0.041f, 0.034f, 0.76f);
         panelImage.raycastTarget = true;
+        AddOutline(panelObject, new Color(1f, 0.72f, 0.28f, 0.2f), new Vector2(1f, -1f));
+        AddShadow(panelObject, new Color(0f, 0f, 0f, 0.28f), new Vector2(0f, -10f));
+        AddPanelAccent(panelRect, new Color(1f, 0.72f, 0.28f, 0.46f));
 
         _messageText = CreateMessage(panelRect);
-        _confirmButton = CreateButton(panelRect, "ConfirmButton", ConfirmText, new Vector2(-300f, -92f), ApplyConfirmChoice, new Color(0.86f, 0.48f, 0.12f, 1f));
-        _switchButton = CreateButton(panelRect, "SwitchButton", SwitchText, new Vector2(300f, -92f), ApplySwitchChoice, new Color(0.27f, 0.45f, 0.80f, 1f));
+        _confirmButton = CreateButton(panelRect, "ConfirmButton", ConfirmText, new Vector2(-245f, -92f), ApplyConfirmChoice, new Color(0.78f, 0.43f, 0.09f, 0.88f), true);
+        _switchButton = CreateButton(panelRect, "SwitchButton", SwitchText, new Vector2(245f, -92f), ApplySwitchChoice, new Color(0.07f, 0.13f, 0.14f, 0.88f), false);
     }
 
     private TextMeshProUGUI CreateMessage(RectTransform parent)
@@ -235,22 +272,22 @@ public class SystemCheckOverlay : MonoBehaviour
         textRect.SetParent(parent, false);
         textRect.anchorMin = new Vector2(0f, 0f);
         textRect.anchorMax = new Vector2(1f, 1f);
-        textRect.offsetMin = new Vector2(70f, 150f);
-        textRect.offsetMax = new Vector2(-70f, -50f);
+        textRect.offsetMin = new Vector2(90f, 138f);
+        textRect.offsetMax = new Vector2(-90f, -42f);
 
         var text = textObject.GetComponent<TextMeshProUGUI>();
         text.raycastTarget = false;
         text.enableWordWrapping = true;
         text.overflowMode = TextOverflowModes.Ellipsis;
         text.alignment = TextAlignmentOptions.Center;
-        text.fontSize = 44f;
+        text.fontSize = 38f;
         text.text = string.Empty;
 
-        ApplyTextStyle(text, Color.white, 44f);
+        ApplyTextStyle(text, new Color(1f, 0.96f, 0.86f, 0.96f), 38f);
         return text;
     }
 
-    private Button CreateButton(RectTransform parent, string objectName, string label, Vector2 anchoredPosition, UnityEngine.Events.UnityAction onClick, Color backgroundColor)
+    private Button CreateButton(RectTransform parent, string objectName, string label, Vector2 anchoredPosition, UnityEngine.Events.UnityAction onClick, Color backgroundColor, bool primary)
     {
         var buttonObject = new GameObject(objectName, typeof(RectTransform), typeof(Image), typeof(Button));
         var buttonRect = buttonObject.GetComponent<RectTransform>();
@@ -259,11 +296,15 @@ public class SystemCheckOverlay : MonoBehaviour
         buttonRect.anchorMax = new Vector2(0.5f, 0f);
         buttonRect.pivot = new Vector2(0.5f, 0.5f);
         buttonRect.anchoredPosition = anchoredPosition;
-        buttonRect.sizeDelta = new Vector2(460f, 96f);
+        buttonRect.sizeDelta = new Vector2(390f, 78f);
 
         var image = buttonObject.GetComponent<Image>();
         image.color = backgroundColor;
         image.raycastTarget = true;
+        Color accent = primary ? new Color(1f, 0.74f, 0.22f, 0.42f) : new Color(0.58f, 1f, 0.9f, 0.3f);
+        AddOutline(buttonObject, accent, new Vector2(1f, -1f));
+        AddShadow(buttonObject, new Color(0f, 0f, 0f, 0.22f), new Vector2(0f, -5f));
+        AddButtonAccent(buttonRect, accent);
 
         var button = buttonObject.GetComponent<Button>();
         button.targetGraphic = image;
@@ -273,17 +314,17 @@ public class SystemCheckOverlay : MonoBehaviour
 
         var colors = button.colors;
         colors.normalColor = backgroundColor;
-        colors.highlightedColor = Color.Lerp(backgroundColor, Color.white, 0.12f);
-        colors.pressedColor = Color.Lerp(backgroundColor, Color.black, 0.18f);
+        colors.highlightedColor = Color.Lerp(backgroundColor, new Color(1f, 0.88f, 0.48f, 1f), primary ? 0.18f : 0.12f);
+        colors.pressedColor = Color.Lerp(backgroundColor, Color.black, 0.2f);
         colors.selectedColor = colors.highlightedColor;
         colors.disabledColor = new Color(backgroundColor.r, backgroundColor.g, backgroundColor.b, 0.5f);
         button.colors = colors;
 
-        CreateButtonLabel(buttonRect, label);
+        CreateButtonLabel(buttonRect, label, primary);
         return button;
     }
 
-    private void CreateButtonLabel(RectTransform parent, string label)
+    private void CreateButtonLabel(RectTransform parent, string label, bool primary)
     {
         var labelObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
         var labelRect = labelObject.GetComponent<RectTransform>();
@@ -299,9 +340,60 @@ public class SystemCheckOverlay : MonoBehaviour
         text.enableWordWrapping = false;
         text.overflowMode = TextOverflowModes.Ellipsis;
         text.alignment = TextAlignmentOptions.Center;
-        text.fontSize = 34f;
+        text.fontSize = 30f;
 
-        ApplyTextStyle(text, Color.white, 34f);
+        ApplyTextStyle(text, primary ? new Color(1f, 0.96f, 0.86f, 1f) : new Color(0.86f, 1f, 0.96f, 0.96f), 30f);
+        text.fontStyle |= FontStyles.Bold;
+    }
+
+    private static void AddPanelAccent(RectTransform parent, Color color)
+    {
+        CreateLine(parent, "TopSignalLine", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -1f), new Vector2(720f, 2f), color);
+        CreateLine(parent, "BottomSignalLine", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 1f), new Vector2(540f, 1f), new Color(color.r, color.g, color.b, color.a * 0.55f));
+        CreateLine(parent, "LeftSignalLine", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0f), new Vector2(2f, 150f), new Color(color.r, color.g, color.b, color.a * 0.55f));
+    }
+
+    private static void AddButtonAccent(RectTransform parent, Color color)
+    {
+        CreateLine(parent, "ButtonSignalLine", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -1f), new Vector2(0f, 2f), color);
+    }
+
+    private static void CreateLine(RectTransform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 anchoredPosition, Vector2 sizeDelta, Color color)
+    {
+        var lineObject = new GameObject(name, typeof(RectTransform), typeof(Image));
+        var lineRect = lineObject.GetComponent<RectTransform>();
+        lineRect.SetParent(parent, false);
+        lineRect.anchorMin = anchorMin;
+        lineRect.anchorMax = anchorMax;
+        lineRect.pivot = pivot;
+        lineRect.anchoredPosition = anchoredPosition;
+        lineRect.sizeDelta = sizeDelta;
+
+        var image = lineObject.GetComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+    }
+
+    private static void AddOutline(GameObject target, Color color, Vector2 distance)
+    {
+        var outline = target.GetComponent<Outline>();
+        if (outline == null)
+            outline = target.AddComponent<Outline>();
+
+        outline.effectColor = color;
+        outline.effectDistance = distance;
+        outline.useGraphicAlpha = true;
+    }
+
+    private static void AddShadow(GameObject target, Color color, Vector2 distance)
+    {
+        var shadow = target.GetComponent<Shadow>();
+        if (shadow == null)
+            shadow = target.AddComponent<Shadow>();
+
+        shadow.effectColor = color;
+        shadow.effectDistance = distance;
+        shadow.useGraphicAlpha = true;
     }
 
     private void ApplyTextStyle(TextMeshProUGUI target, Color fallbackColor, float fallbackFontSize)

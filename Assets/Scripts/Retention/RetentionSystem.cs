@@ -6,7 +6,7 @@ public class RetentionSystem : MonoBehaviour
 {
     [Header("Runtime")]
     [SerializeField] private bool retentionEnabled = true;
-    [SerializeField] private float menuMessageInterval = 6f;
+    [SerializeField] private float menuMessageInterval = 7.5f;
     [SerializeField] private float firstAlertDelay = 1.15f;
 
     private const string OverlayPrefabPath = "Retention/RetentionOverlayCanvas";
@@ -22,7 +22,10 @@ public class RetentionSystem : MonoBehaviour
     private PlayerProfileSystem _profileSystem;
     private Coroutine _menuMessageRoutine;
     private Coroutine _launchAlertRoutine;
+    private Coroutine _gameplayStatusRoutine;
     private string _lastRotatingMessage;
+    private string _lastGameplayStatus;
+    private int _menuMessageIndex;
     private bool _sessionRegistered;
 
     private void Awake()
@@ -64,6 +67,7 @@ public class RetentionSystem : MonoBehaviour
         RetentionEventHub.HiddenProfileUnlocked -= OnHiddenProfileUnlocked;
         DetachQuiz();
         StopMenuMessageRoutine();
+        StopGameplayStatusRoutine();
     }
 
     public void DisableRetentionRuntime()
@@ -152,6 +156,7 @@ public class RetentionSystem : MonoBehaviour
 
         _quizManager.AnswerSelected += OnAnswerSelected;
         _quizManager.QuizCompleted += OnQuizCompleted;
+        StartGameplayStatusRoutine();
     }
 
     private void DetachQuiz()
@@ -164,6 +169,7 @@ public class RetentionSystem : MonoBehaviour
         }
 
         _profileSystem = null;
+        StopGameplayStatusRoutine();
     }
 
     private void OnAnswerSelected(int questionIndex, int answerIndex)
@@ -174,6 +180,8 @@ public class RetentionSystem : MonoBehaviour
         RetentionAlertType type;
         if (_rareEvents.TryRollAnswerAlert(out alert, out type))
             RetentionEventHub.RaiseAlert(alert, type);
+        else if (_view != null)
+            _view.SetGameplayStatus("Ответ принят · анализ", false);
     }
 
     private void OnQuizCompleted()
@@ -183,6 +191,8 @@ public class RetentionSystem : MonoBehaviour
         if (_view != null)
             _view.SetMode(RetentionSceneMode.Result);
 
+        StopGameplayStatusRoutine();
+
         HiddenPersonalityResult profile = _hiddenProfiles.Roll(_profileSystem);
         string profileTitle = profile.unlocked ? profile.title : BuildDominantProfileMemory();
         _store.RegisterQuizCompleted(profileTitle);
@@ -190,7 +200,7 @@ public class RetentionSystem : MonoBehaviour
         if (profile.unlocked)
             RetentionEventHub.RaiseHiddenProfileUnlocked(profile);
         else
-            RetentionEventHub.RaiseAlert("Архив прошлых проверок обновлен. Рекомендуется повторная проверка.", RetentionAlertType.Normal);
+            RetentionEventHub.RaiseAlert("Система завершила анализ", RetentionAlertType.Normal);
 
         if (_view != null)
             _view.SetSessionState(BuildSessionState());
@@ -235,12 +245,76 @@ public class RetentionSystem : MonoBehaviour
         }
     }
 
+    private void StartGameplayStatusRoutine()
+    {
+        StopGameplayStatusRoutine();
+        _gameplayStatusRoutine = StartCoroutine(GameplayStatusRoutine());
+    }
+
+    private void StopGameplayStatusRoutine()
+    {
+        if (_gameplayStatusRoutine != null)
+        {
+            StopCoroutine(_gameplayStatusRoutine);
+            _gameplayStatusRoutine = null;
+        }
+    }
+
+    private IEnumerator GameplayStatusRoutine()
+    {
+        yield return new WaitForSecondsRealtime(0.35f);
+
+        while (_quizManager != null)
+        {
+            bool rare;
+            string message = PickGameplayStatus(out rare);
+
+            if (message == _lastGameplayStatus)
+                message = "Система анализирует ответы";
+
+            _lastGameplayStatus = message;
+
+            if (_view != null)
+                _view.SetGameplayStatus(message, rare);
+
+            yield return new WaitForSecondsRealtime(rare ? 5.5f : 7.5f);
+        }
+
+        _gameplayStatusRoutine = null;
+    }
+
+    private string PickGameplayStatus(out bool rare)
+    {
+        rare = Random.value < (_rareEvents.IsNightNow() ? 0.12f : 0.055f);
+        if (rare)
+        {
+            string[] rareMessages =
+            {
+                "Нестандартный паттерн",
+                "Скрытый анализ активен",
+                "Сигнал архива изменился"
+            };
+
+            return rareMessages[Random.Range(0, rareMessages.Length)];
+        }
+
+        string[] messages =
+        {
+            "Наблюдение активно",
+            "Система анализирует ответы",
+            "Протокол активен",
+            "Поведенческий анализ выполняется"
+        };
+
+        return messages[Random.Range(0, messages.Length)];
+    }
+
     private IEnumerator MenuMessageRoutine()
     {
         while (true)
         {
-            bool rare = Random.value < (_rareEvents.IsNightNow() ? 0.22f : 0.12f);
-            string message = rare ? _rareEvents.PickRareSystemMessage() : _rareEvents.PickSystemMessage(_store.CompletedRuns);
+            bool rare;
+            string message = PickMenuRotationMessage(out rare);
 
             if (message == _lastRotatingMessage)
                 message = _rareEvents.PickSystemMessage(_store.CompletedRuns);
@@ -250,8 +324,22 @@ public class RetentionSystem : MonoBehaviour
             if (_view != null)
                 _view.SetSystemMessage(message, rare);
 
-            yield return new WaitForSecondsRealtime(Mathf.Max(2f, menuMessageInterval));
+            yield return new WaitForSecondsRealtime(Mathf.Max(5.5f, menuMessageInterval));
         }
+    }
+
+    private string PickMenuRotationMessage(out bool rare)
+    {
+        _menuMessageIndex++;
+
+        if (_menuMessageIndex % 4 == 0)
+        {
+            rare = false;
+            return BuildMemoryLine();
+        }
+
+        rare = Random.value < (_rareEvents.IsNightNow() ? 0.16f : 0.08f);
+        return rare ? _rareEvents.PickRareSystemMessage() : _rareEvents.PickSystemMessage(_store.CompletedRuns);
     }
 
     private void ScheduleLaunchAlert()
