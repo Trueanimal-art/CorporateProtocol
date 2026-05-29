@@ -13,7 +13,7 @@ public class SystemCheckOverlay : MonoBehaviour
     [Header("Display")]
     [SerializeField] private int questionsPerCheck = 3;
     [SerializeField] private float nextQuestionTimeout = 2.5f;
-    [SerializeField] private Vector2 panelAnchoredPosition = new Vector2(0f, 48f);
+    [SerializeField] private Vector2 panelAnchoredPosition = new Vector2(0f, 126f);
     [SerializeField] private Vector2 panelSize = new Vector2(1280f, 340f);
 
     public int Assertiveness { get; private set; }
@@ -243,7 +243,7 @@ public class SystemCheckOverlay : MonoBehaviour
         blockerRect.offsetMax = Vector2.zero;
 
         var blockerImage = blockerObject.GetComponent<Image>();
-        blockerImage.color = new Color(0f, 0f, 0f, 0.38f);
+        blockerImage.color = new Color(0f, 0f, 0f, 0.42f);
         blockerImage.raycastTarget = true;
     }
 
@@ -256,19 +256,19 @@ public class SystemCheckOverlay : MonoBehaviour
         panelRect.anchorMax = new Vector2(0.5f, 0.5f);
         panelRect.pivot = new Vector2(0.5f, 0.5f);
         panelRect.anchoredPosition = GetInterventionPosition();
-        panelRect.sizeDelta = new Vector2(Mathf.Min(panelSize.x, 820f), Mathf.Min(panelSize.y, 258f));
+        panelRect.sizeDelta = new Vector2(Mathf.Min(panelSize.x, 800f), Mathf.Min(panelSize.y, 266f));
 
         var panelImage = panelObject.GetComponent<Image>();
-        panelImage.color = new Color(0.018f, 0.032f, 0.032f, 0.68f);
+        panelImage.color = new Color(0.018f, 0.032f, 0.032f, 0.84f);
         panelImage.raycastTarget = true;
         AddOutline(panelObject, new Color(0.58f, 1f, 0.9f, 0.22f), new Vector2(1f, -1f));
-        AddShadow(panelObject, new Color(0f, 0f, 0f, 0.24f), new Vector2(0f, -8f));
+        AddShadow(panelObject, new Color(0f, 0f, 0f, 0.3f), new Vector2(0f, -8f));
         AddPanelAccent(panelRect, new Color(1f, 0.72f, 0.28f, 0.36f));
 
         _messageText = CreateMessage(panelRect);
         _subtitleText = CreateSubtitle(panelRect);
-        _confirmButton = CreateButton(panelRect, "ConfirmButton", ConfirmText, new Vector2(-170f, -86f), ApplyConfirmChoice, new Color(0.74f, 0.42f, 0.08f, 0.76f), true);
-        _switchButton = CreateButton(panelRect, "SwitchButton", SwitchText, new Vector2(170f, -86f), ApplySwitchChoice, new Color(0.035f, 0.12f, 0.11f, 0.8f), false);
+        _confirmButton = CreateButton(panelRect, "ConfirmButton", ConfirmText, new Vector2(-176f, -90f), ApplyConfirmChoice, new Color(0.74f, 0.42f, 0.08f, 0.84f), true);
+        _switchButton = CreateButton(panelRect, "SwitchButton", SwitchText, new Vector2(176f, -90f), ApplySwitchChoice, new Color(0.035f, 0.12f, 0.11f, 0.88f), false);
     }
 
     private Vector2 GetInterventionPosition()
@@ -283,8 +283,8 @@ public class SystemCheckOverlay : MonoBehaviour
         textRect.SetParent(parent, false);
         textRect.anchorMin = new Vector2(0f, 0f);
         textRect.anchorMax = new Vector2(1f, 1f);
-        textRect.offsetMin = new Vector2(64f, 148f);
-        textRect.offsetMax = new Vector2(-64f, -48f);
+        textRect.offsetMin = new Vector2(68f, 154f);
+        textRect.offsetMax = new Vector2(-68f, -52f);
 
         var text = textObject.GetComponent<TextMeshProUGUI>();
         text.raycastTarget = false;
@@ -305,8 +305,8 @@ public class SystemCheckOverlay : MonoBehaviour
         textRect.SetParent(parent, false);
         textRect.anchorMin = new Vector2(0f, 0f);
         textRect.anchorMax = new Vector2(1f, 1f);
-        textRect.offsetMin = new Vector2(80f, 108f);
-        textRect.offsetMax = new Vector2(-80f, -104f);
+        textRect.offsetMin = new Vector2(82f, 112f);
+        textRect.offsetMax = new Vector2(-82f, -108f);
 
         var text = textObject.GetComponent<TextMeshProUGUI>();
         text.raycastTarget = false;
@@ -329,7 +329,7 @@ public class SystemCheckOverlay : MonoBehaviour
         buttonRect.anchorMax = new Vector2(0.5f, 0.5f);
         buttonRect.pivot = new Vector2(0.5f, 0.5f);
         buttonRect.anchoredPosition = anchoredPosition;
-        buttonRect.sizeDelta = new Vector2(270f, 52f);
+        buttonRect.sizeDelta = new Vector2(278f, 54f);
 
         var image = buttonObject.GetComponent<Image>();
         image.color = backgroundColor;
@@ -363,8 +363,8 @@ public class SystemCheckOverlay : MonoBehaviour
         labelRect.SetParent(parent, false);
         labelRect.anchorMin = Vector2.zero;
         labelRect.anchorMax = Vector2.one;
-        labelRect.offsetMin = new Vector2(16f, 9f);
-        labelRect.offsetMax = new Vector2(-16f, -9f);
+        labelRect.offsetMin = new Vector2(18f, 10f);
+        labelRect.offsetMax = new Vector2(-18f, -10f);
 
         var text = labelObject.GetComponent<TextMeshProUGUI>();
         text.text = label;

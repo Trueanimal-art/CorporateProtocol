@@ -33,7 +33,13 @@ public class ResultPanelController : MonoBehaviour
 
         if (titleText != null) titleText.text = def.title;
         if (descriptionText != null) descriptionText.text = def.description;
-        if (sloganText != null) sloganText.text = $"«{def.slogan}»";
+        if (sloganText != null)
+        {
+            sloganText.text = $"«{def.slogan}»";
+            Color sloganColor = sloganText.color;
+            sloganColor.a = Mathf.Min(sloganColor.a, 0.78f);
+            sloganText.color = sloganColor;
+        }
     }
 
     private ArchetypeDefinition FindDefinition(OfficeArchetype type)

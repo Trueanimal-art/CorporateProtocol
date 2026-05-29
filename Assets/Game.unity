@@ -2973,7 +2973,7 @@ MonoBehaviour:
   questionsPerCheck: 3
   narrativeQuestionsPerComment: 2
   nextQuestionTimeout: 2.5
-  panelAnchoredPosition: {x: 0, y: 70}
+  panelAnchoredPosition: {x: 0, y: 126}
   panelSize: {x: 1280, y: 340}
 --- !u!4 &1465954727
 Transform:
