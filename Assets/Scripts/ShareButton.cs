@@ -8,7 +8,7 @@ public class ShareButton : MonoBehaviour
     [SerializeField] private TMP_Text psychotypeDescText;    // Описание с абзацами
 
     [Header("Game Info")]
-    [SerializeField] private string gameName = "Офисный психопат";
+    [SerializeField] private string gameName = "Корпоративный протокол";
     [SerializeField] private string link = ""; // Позже можно вставить ссылку на стор
 
     [Header("Feedback")]

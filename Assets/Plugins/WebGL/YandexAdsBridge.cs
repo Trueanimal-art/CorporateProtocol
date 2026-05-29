@@ -55,9 +55,22 @@ public class YandexAdsBridge : MonoBehaviour
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         _interstitialShowing = true;
+        AdAudioController.PauseGameAudioForAd();
         StartInterstitialTimeout();
-        YG_ShowInterstitial();
-        return true;
+        try
+        {
+            YG_ShowInterstitial();
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[YandexAdsBridge] Interstitial failed to start: {e.Message}");
+            _interstitialShowing = false;
+            StopInterstitialTimeout();
+            AdAudioController.ResumeGameAudioAfterAd();
+            _interstitialClosed = null;
+            return false;
+        }
 #else
         onClosed?.Invoke();
         return false;
@@ -76,9 +89,23 @@ public class YandexAdsBridge : MonoBehaviour
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         _rewardedShowing = true;
+        AdAudioController.PauseGameAudioForAd();
         StartRewardedTimeout();
-        YG_ShowRewarded();
-        return true;
+        try
+        {
+            YG_ShowRewarded();
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[YandexAdsBridge] Rewarded failed to start: {e.Message}");
+            _rewardedShowing = false;
+            StopRewardedTimeout();
+            AdAudioController.ResumeGameAudioAfterAd();
+            _rewardedSuccess = null;
+            _rewardedClosed = null;
+            return false;
+        }
 #else
         onSuccess?.Invoke();
         onClosed?.Invoke();
@@ -94,6 +121,7 @@ public class YandexAdsBridge : MonoBehaviour
 
         _interstitialShowing = false;
         StopInterstitialTimeout();
+        AdAudioController.ResumeGameAudioAfterAd();
 
         _interstitialClosed?.Invoke();
         _interstitialClosed = null;
@@ -110,6 +138,7 @@ public class YandexAdsBridge : MonoBehaviour
 
         _rewardedShowing = false;
         StopRewardedTimeout();
+        AdAudioController.ResumeGameAudioAfterAd();
 
         _rewardedClosed?.Invoke();
 
@@ -142,6 +171,7 @@ public class YandexAdsBridge : MonoBehaviour
 
         Debug.LogWarning("[YandexAdsBridge] Rewarded TIMEOUT. Forcing close to avoid stuck state.");
         _rewardedShowing = false;
+        AdAudioController.ResumeGameAudioAfterAd();
 
         // Закрытие без награды
         _rewardedClosed?.Invoke();
@@ -174,6 +204,7 @@ public class YandexAdsBridge : MonoBehaviour
 
         Debug.LogWarning("[YandexAdsBridge] Interstitial TIMEOUT. Forcing close to avoid stuck state.");
         _interstitialShowing = false;
+        AdAudioController.ResumeGameAudioAfterAd();
 
         _interstitialClosed?.Invoke();
         _interstitialClosed = null;

@@ -1,24 +1,73 @@
 <!DOCTYPE html>
-<html lang="en-us">
+<html lang="ru">
   <head>
     <script src="https://yandex.ru/games/sdk/v2"></script>
 <script>
   window.ysdk = null;
+  window.__yg_sdk_promise = null;
+  window.__yg_language = "ru";
+  window.__yg_language_raw = "";
 
-  YaGames
-    .init()
-    .then(function (sdk) {
-      window.ysdk = sdk;
-      console.log("[YandexSDK] ysdk initialized", sdk);
-    })
-    .catch(function (err) {
-      console.error("[YandexSDK] init failed", err);
-    });
+  window.__ygNormalizeLanguage = function (rawLanguage) {
+    var raw = (rawLanguage || "").toString().toLowerCase();
+    var primary = raw.split("-")[0].split("_")[0];
+    if (primary === "ru" || primary === "be" || primary === "uk" || primary === "kk" || primary === "uz") {
+      return "ru";
+    }
+    return "en";
+  };
+
+  window.__ygDetectBrowserLanguage = function () {
+    var languages = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || navigator.userLanguage || ""];
+    return languages[0] || "";
+  };
+
+  window.__ygSetLanguage = function (rawLanguage) {
+    var fallback = window.__ygDetectBrowserLanguage ? window.__ygDetectBrowserLanguage() : "";
+    var raw = rawLanguage || fallback || "ru";
+    window.__yg_language_raw = raw;
+    window.__yg_language = window.__ygNormalizeLanguage(raw);
+    document.documentElement.lang = window.__yg_language;
+    return window.__yg_language;
+  };
+
+  window.__ygEnsureSDK = function () {
+    if (window.ysdk) return Promise.resolve(window.ysdk);
+    if (window.__yg_sdk_promise) return window.__yg_sdk_promise;
+
+    if (typeof YaGames === "undefined" || !YaGames.init) {
+      return Promise.reject(new Error("[YandexSDK] YaGames is undefined"));
+    }
+
+    window.__yg_sdk_promise = YaGames
+      .init()
+      .then(function (sdk) {
+        window.ysdk = sdk;
+        if (sdk && sdk.environment && sdk.environment.i18n) {
+          window.__ygSetLanguage(sdk.environment.i18n.lang);
+        }
+        console.log("[YandexSDK] ysdk initialized", sdk);
+        return sdk;
+      })
+      .catch(function (err) {
+        window.__yg_sdk_promise = null;
+        console.error("[YandexSDK] init failed", err);
+        throw err;
+      });
+
+    return window.__yg_sdk_promise;
+  };
+
+  window.__ygSetLanguage(window.__ygDetectBrowserLanguage());
+  window.__ygEnsureSDK().catch(function () {});
 </script>
 
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity WebGL Player | {{{ PRODUCT_NAME }}}</title>
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <meta name="title" content="{{{ PRODUCT_NAME }}}">
+    <meta property="og:title" content="{{{ PRODUCT_NAME }}}">
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
 #if SHOW_DIAGNOSTICS
@@ -56,6 +105,32 @@
 #if SHOW_DIAGNOSTICS
       var diagnostics_icon = document.getElementById("diagnostics-icon");
 #endif
+
+      function lockPageScroll(event) {
+        event.preventDefault();
+      }
+
+      window.addEventListener("touchmove", lockPageScroll, { passive: false });
+      window.addEventListener("wheel", lockPageScroll, { passive: false });
+
+      function resizeUnityCanvas() {
+        var viewport = window.visualViewport || window;
+        var width = Math.max(1, Math.floor(viewport.width || window.innerWidth || document.documentElement.clientWidth));
+        var height = Math.max(1, Math.floor(viewport.height || window.innerHeight || document.documentElement.clientHeight));
+
+        container.style.width = width + "px";
+        container.style.height = height + "px";
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+      }
+
+      resizeUnityCanvas();
+      window.addEventListener("resize", resizeUnityCanvas);
+      window.addEventListener("orientationchange", resizeUnityCanvas);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", resizeUnityCanvas);
+        window.visualViewport.addEventListener("scroll", resizeUnityCanvas);
+      }
 
       // Shows a temporary message banner/ribbon for a few seconds, or
       // a permanent error message on top of the canvas if type=='error'.
@@ -115,10 +190,6 @@
       if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
         // Mobile device style: fill the whole browser client area with the game canvas:
 
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
         container.className = "unity-mobile";
         canvas.className = "unity-mobile";
 
@@ -134,12 +205,9 @@
         canvas.after(diagnostics_icon);
 #endif
 
-      } else {
-        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
-
-        canvas.style.width = "{{{ WIDTH }}}px";
-        canvas.style.height = "{{{ HEIGHT }}}px";
       }
+
+      resizeUnityCanvas();
 
 #if BACKGROUND_FILENAME
       canvas.style.background = "url('" + buildUrl + "/{{{ BACKGROUND_FILENAME.replace(/'/g, '%27') }}}') center / cover";
@@ -153,6 +221,21 @@
           progressBarFull.style.width = 100 * progress + "%";
               }).then((unityInstance) => {
                 loadingBar.style.display = "none";
+                window.unityInstance = unityInstance;
+                function notifyUnityGameplay(methodName) {
+                  try {
+                    unityInstance.SendMessage("YandexSdkBridge", methodName);
+                  } catch (e) {}
+                }
+                document.addEventListener("visibilitychange", function () {
+                  notifyUnityGameplay(document.hidden ? "OnBrowserGameplayStop" : "OnBrowserGameplayStart");
+                });
+                window.addEventListener("blur", function () {
+                  notifyUnityGameplay("OnBrowserGameplayStop");
+                });
+                window.addEventListener("focus", function () {
+                  notifyUnityGameplay("OnBrowserGameplayStart");
+                });
 #if SHOW_DIAGNOSTICS
                 diagnostics_icon.onclick = () => {
                   unityDiagnostics.openDiagnosticsDiv(unityInstance.GetMemoryInfo);

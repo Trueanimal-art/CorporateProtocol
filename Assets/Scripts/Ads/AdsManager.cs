@@ -248,14 +248,36 @@ public class AdsManager : MonoBehaviour
         if (placementId == RewardedPlacementId && _pendingShowRewarded)
         {
             _pendingShowRewarded = false;
-            Advertisement.Show(RewardedPlacementId, this);
+            AdAudioController.PauseGameAudioForAd();
+            try
+            {
+                Advertisement.Show(RewardedPlacementId, this);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[AdsManager] Rewarded show exception: {e.Message}");
+                AdAudioController.ResumeGameAudioAfterAd();
+                _onRewardedFailOrClosed?.Invoke();
+                ClearRewardedCallbacks();
+            }
             return;
         }
 
         if (placementId == InterstitialPlacementId && _pendingShowInterstitial)
         {
             _pendingShowInterstitial = false;
-            Advertisement.Show(InterstitialPlacementId, this);
+            AdAudioController.PauseGameAudioForAd();
+            try
+            {
+                Advertisement.Show(InterstitialPlacementId, this);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[AdsManager] Interstitial show exception: {e.Message}");
+                AdAudioController.ResumeGameAudioAfterAd();
+                _onInterstitialFail?.Invoke();
+                ClearInterstitialCallbacks();
+            }
         }
     }
 
@@ -284,11 +306,13 @@ public class AdsManager : MonoBehaviour
 
         if (placementId == RewardedPlacementId)
         {
+            AdAudioController.ResumeGameAudioAfterAd();
             _onRewardedFailOrClosed?.Invoke();
             ClearRewardedCallbacks();
         }
         else if (placementId == InterstitialPlacementId)
         {
+            AdAudioController.ResumeGameAudioAfterAd();
             _onInterstitialFail?.Invoke();
             ClearInterstitialCallbacks();
         }
@@ -303,6 +327,8 @@ public class AdsManager : MonoBehaviour
 
         if (placementId == RewardedPlacementId)
         {
+            AdAudioController.ResumeGameAudioAfterAd();
+
             if (state == UnityAdsShowCompletionState.COMPLETED)
                 _onRewardedSuccess?.Invoke();
             else
@@ -315,6 +341,7 @@ public class AdsManager : MonoBehaviour
 
         if (placementId == InterstitialPlacementId)
         {
+            AdAudioController.ResumeGameAudioAfterAd();
             _onInterstitialClosedOrShown?.Invoke();
             ClearInterstitialCallbacks();
             Advertisement.Load(InterstitialPlacementId, this);
